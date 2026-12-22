@@ -115,7 +115,7 @@ function ai_content_lifecycle_install() {
   $config = config('ai_content_lifecycle.settings');
 
   if ($config->isNew()) {
-    $config->set('default_model', 'gpt-4o-mini');
+    $config->set('default_model', '');
     $config->set('temperature', 0.7);
     $config->set('pre_prompt', _ai_content_lifecycle_default_system_prompt());
     $config->set('default_prompt', _ai_content_lifecycle_default_prompt());

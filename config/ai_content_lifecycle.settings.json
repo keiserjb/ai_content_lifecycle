@@ -1,6 +1,6 @@
 {
     "_config_name": "ai_content_lifecycle.settings",
-    "default_model": "gpt-4o-mini",
+    "default_model": "",
     "temperature": 0.7,
     "decision_model": "",
     "decision_threshold": 0.5,

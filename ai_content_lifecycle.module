@@ -336,7 +336,7 @@ function _ai_content_lifecycle_get_model() {
   if (function_exists('ai_default_model') && function_exists('ai_get_all_chat_models')) {
     $chat_models = ai_get_all_chat_models();
     if (!empty($chat_models)) {
-      $resolved = ai_default_model($chat_models, $model ?: 'gpt-4o-mini');
+      $resolved = ai_default_model($chat_models, $model);
       if (!empty($resolved)) {
         $model = $resolved;
       }

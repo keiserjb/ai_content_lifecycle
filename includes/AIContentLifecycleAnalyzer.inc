@@ -55,9 +55,6 @@ class AIContentLifecycleAnalyzer {
 
     if (empty($this->model)) {
       $this->model = config_get('ai.settings', 'default_chat_model') ?: config_get('ai.settings', 'default_text_model');
-      if (empty($this->model)) {
-        $this->model = 'openai/gpt-4o-mini';
-      }
     }
 
     // Get API instance for the configured model.
