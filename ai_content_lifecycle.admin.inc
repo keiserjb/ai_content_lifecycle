@@ -171,7 +171,7 @@ function ai_content_lifecycle_settings_form($form, &$form_state) {
   $form['ai_settings']['decision_model'] = [
     '#type' => 'select',
     '#title' => t('Decision model (optional)'),
-    '#description' => t('A decision model returns a calibrated yes/no verdict instead of parsing XTRUE/XFALSE from chat output. It is asked about the content-type conditions directly; the pre prompt below only applies to the chat model. The chat model above still writes the explanation for flagged content, and is used for the verdict when the decision call fails.'),
+    '#description' => t('A decision model checks first whether content needs an update. Content that passes skips the chat model. The chat model above lists the problems in the rest, and checks everything when the decision call fails.'),
     '#options' => ['' => t('- None (use the chat model) -')] + $decision_options,
     '#default_value' => (string) $config->get('decision_model'),
   ];
@@ -194,18 +194,10 @@ function ai_content_lifecycle_settings_form($form, &$form_state) {
   $form['ai_settings']['temperature'] = [
     '#type' => 'textfield',
     '#title' => t('Temperature'),
-    '#description' => t('Controls randomness in responses. Lower values (0.1-0.5) make output more focused and deterministic. Default is 0.7.'),
-    '#default_value' => $config->get('temperature') ?: 0.7,
+    '#description' => t('Controls randomness in responses. Lower values (0.1-0.5) make output more focused and deterministic. Default is 0.2.'),
+    '#default_value' => $config->get('temperature') ?? 0.2,
     '#size' => 10,
     '#element_validate' => ['element_validate_number'],
-  ];
-
-  $form['ai_settings']['pre_prompt'] = [
-    '#type' => 'textarea',
-    '#title' => t('Pre prompt'),
-    '#description' => t('The prompt used for marking content. You can use the following tokens:<br><strong>[conditions]</strong> (the reasons mentioned above why content might be requiring an update)<br><strong>[ai_content_lifecycle:date]</strong> The current date<br><strong>[lang]</strong> The current language of the admin interface'),
-    '#default_value' => $config->get('pre_prompt') ?: _ai_content_lifecycle_default_system_prompt(),
-    '#rows' => 25,
   ];
 
   // Background processing settings.
@@ -382,7 +374,6 @@ function ai_content_lifecycle_settings_form_submit($form, &$form_state) {
   $config->set('decision_model', (string) $form_state['values']['ai_settings']['decision_model']);
   $config->set('decision_threshold', max(0.0, min(1.0, floatval($form_state['values']['ai_settings']['decision_threshold']))));
   $config->set('temperature', floatval($form_state['values']['ai_settings']['temperature']));
-  $config->set('pre_prompt', $form_state['values']['ai_settings']['pre_prompt']);
   $config->set('cron_batch_size', (int) $form_state['values']['cron_batch_size']);
   $config->set('auto_upsert_on_save', !empty($form_state['values']['auto_upsert_on_save']));
   $config->set('default_prompt', $form_state['values']['default_prompt']);

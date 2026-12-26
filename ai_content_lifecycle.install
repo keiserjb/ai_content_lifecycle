@@ -62,6 +62,18 @@ function ai_content_lifecycle_schema() {
         'size' => 'big',
         'not null' => FALSE,
       ],
+      'issues' => [
+        'description' => 'JSON list of issues, each with a type, severity, quote and explanation.',
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => FALSE,
+      ],
+      'analyzed' => [
+        'description' => 'The Unix timestamp of the last structured analysis, or 0 when the content needs one.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
       'review_status' => [
         'description' => 'The review status of the content.',
         'type' => 'varchar',
@@ -116,8 +128,7 @@ function ai_content_lifecycle_install() {
 
   if ($config->isNew()) {
     $config->set('default_model', '');
-    $config->set('temperature', 0.7);
-    $config->set('pre_prompt', _ai_content_lifecycle_default_system_prompt());
+    $config->set('temperature', 0.2);
     $config->set('default_prompt', _ai_content_lifecycle_default_prompt());
     $config->set('enabled_types', []);
     $config->set('bundle_prompts', []);
@@ -159,6 +170,40 @@ function ai_content_lifecycle_update_1001() {
   }
   if ($config->get('decision_threshold') === NULL) {
     $config->set('decision_threshold', 0.5);
+  }
+  $config->save();
+}
+
+/**
+ * Store structured issues and remove the old XTRUE/XFALSE prompt setting.
+ *
+ * Existing results have no quotes, so they keep "analyzed" at 0 and are
+ * refreshed the next time analysis is requested.
+ */
+function ai_content_lifecycle_update_1002() {
+  if (db_table_exists('content_lifecycle')) {
+    if (!db_field_exists('content_lifecycle', 'issues')) {
+      db_add_field('content_lifecycle', 'issues', [
+        'description' => 'JSON list of issues, each with a type, severity, quote and explanation.',
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => FALSE,
+      ]);
+    }
+    if (!db_field_exists('content_lifecycle', 'analyzed')) {
+      db_add_field('content_lifecycle', 'analyzed', [
+        'description' => 'The Unix timestamp of the last structured analysis, or 0 when the content needs one.',
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ]);
+    }
+  }
+  $config = config('ai_content_lifecycle.settings');
+  $config->clear('pre_prompt');
+  // Replace the old default only; keep a temperature someone chose.
+  if ((float) $config->get('temperature') === 0.7) {
+    $config->set('temperature', 0.2);
   }
   $config->save();
 }

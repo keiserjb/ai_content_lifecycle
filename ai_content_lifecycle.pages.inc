@@ -286,7 +286,24 @@ function ai_content_lifecycle_view_page($lifecycle_id) {
   ];
 
   // AI Analysis results.
-  if (!empty($lifecycle->ai_results)) {
+  $issues = json_decode((string) ($lifecycle->issues ?? ''), TRUE);
+  if ($issues) {
+    $issue_rows = [];
+    foreach ($issues as $issue) {
+      $issue_rows[] = [
+        check_plain($issue['severity']),
+        check_plain($issue['quote']),
+        check_plain($issue['explanation']),
+      ];
+    }
+    $build['analysis'] = [
+      '#theme' => 'table',
+      '#caption' => t('Issues found'),
+      '#header' => [t('Severity'), t('Text on the page'), t('Problem')],
+      '#rows' => $issue_rows,
+    ];
+  }
+  elseif (!empty($lifecycle->ai_results)) {
     $build['analysis'] = [
       '#type' => 'fieldset',
       '#title' => t('AI Analysis'),

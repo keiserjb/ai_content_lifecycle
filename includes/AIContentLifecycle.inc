@@ -53,6 +53,20 @@ class AIContentLifecycle extends Entity {
   public $ai_results;
 
   /**
+   * The issues found, as a JSON list.
+   *
+   * @var string
+   */
+  public $issues;
+
+  /**
+   * The Unix timestamp of the last structured analysis, or 0 for none.
+   *
+   * @var int
+   */
+  public $analyzed = 0;
+
+  /**
    * The review status.
    *
    * @var string

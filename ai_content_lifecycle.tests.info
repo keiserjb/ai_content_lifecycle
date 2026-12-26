@@ -1,0 +1,5 @@
+[AIContentLifecycleTestCase]
+name = AI Content Lifecycle
+description = Tests tool definitions, async callbacks, and issue parsing.
+group = AI Content Lifecycle
+file = tests/ai_content_lifecycle.test

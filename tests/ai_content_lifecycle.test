@@ -50,4 +50,24 @@ class AIContentLifecycleTestCase extends BackdropUnitTestCase {
     $model = _ai_content_lifecycle_get_model();
     $this->assertTrue(!empty($model), 'Model resolution returns a valid model identifier.');
   }
+
+  /**
+   * Test that only issues quoting the page are kept.
+   */
+  public function testParseIssues() {
+    require_once dirname(__FILE__) . '/../includes/AIContentLifecycleAnalyzer.inc';
+    $analyzer = (new ReflectionClass('AIContentLifecycleAnalyzer'))->newInstanceWithoutConstructor();
+    $source = "The club’s event [is planned](https://example.com) for\nJune 2019.";
+    $raw = json_encode(['issues' => [
+      ['severity' => 'medium', 'quote' => "The club's event is planned for June 2019.", 'explanation' => 'Past.'],
+      ['severity' => 'high', 'quote' => 'Call 555-0100.', 'explanation' => 'Not on the page.'],
+      ['severity' => 'urgent', 'quote' => 'June 2019', 'explanation' => ''],
+    ]]);
+    $issues = $analyzer->parseIssues("```json\n$raw\n```", $source);
+    $this->assertEqual(count($issues), 2, 'An issue that does not quote the page is dropped.');
+    $this->assertEqual($issues[1]['severity'], 'medium', 'An unknown severity becomes medium.');
+    $this->assertIdentical($analyzer->parseIssues('{"issues":[]}', $source), [], 'An empty list is a pass.');
+    $this->assertIdentical($analyzer->parseIssues('XFALSE', $source), FALSE, 'An unusable response is a failure, not a pass.');
+  }
+
 }

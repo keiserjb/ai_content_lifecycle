@@ -148,7 +148,7 @@ function ai_content_lifecycle_tool_list_flagged(array $parameters = []) {
   $limit = isset($parameters['limit']) ? max(1, min((int) $parameters['limit'], 100)) : 20;
 
   $query = db_select('content_lifecycle', 'c')
-    ->fields('c', ['id', 'entity_type', 'entity_id', 'entity_bundle', 'label', 'review_status', 'ai_results', 'created', 'changed'])
+    ->fields('c', ['id', 'entity_type', 'entity_id', 'entity_bundle', 'label', 'review_status', 'ai_results', 'issues', 'created', 'changed'])
     ->condition('c.review_status', 'analyzed')
     ->orderBy('c.changed', 'DESC')
     ->range(0, $limit);
@@ -172,6 +172,7 @@ function ai_content_lifecycle_tool_list_flagged(array $parameters = []) {
       'bundle' => $record->entity_bundle,
       'title' => $record->label,
       'ai_explanation' => $record->ai_results,
+      'issues' => json_decode((string) $record->issues, TRUE) ?: [],
       'changed' => format_date($record->changed, 'short'),
       'url' => $url,
       'lifecycle_url' => url('admin/content/ai-content-lifecycle/' . $record->id, ['absolute' => TRUE]),
@@ -234,6 +235,7 @@ function ai_content_lifecycle_tool_analyze_node(array $parameters) {
       'review_status' => $lifecycle->review_status,
       'flagged' => ($lifecycle->review_status === 'analyzed'),
       'ai_results' => $lifecycle->ai_results,
+      'issues' => json_decode((string) $lifecycle->issues, TRUE) ?: [],
       'lifecycle_id' => (int) $lifecycle->id,
       'message' => ($lifecycle->review_status === 'analyzed')
         ? 'Content was analyzed and flagged for review.'
